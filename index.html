@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Evolução Eleitoral 2026</title>
+    <!-- 1. Estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        #root { min-height: 100vh; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <div id="root">
+        <div class="flex items-center justify-center h-screen">
+            <div class="text-center">
+                <p class="text-slate-500 animate-pulse">A carregar painel interativo...</p>
+                <p class="text-xs text-slate-400 mt-2">A processar dados regionais completos...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Bibliotecas Base -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
+    
+    <!-- 3. Gráficos e Ícones -->
+    <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- 4. Compilador Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { 
+            LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, 
+            ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell 
+        } = window.Recharts;
+
+        // --- DADOS GENIAL QUAEST (2026) ---
+        const nationalDataGenial = [
+            { month: 'Jan/26', lula: 45, flavio: 38, brancoNulo: 15, indecisos: 2 },
+            { month: 'Fev/26', lula: 43, flavio: 38, brancoNulo: 17, indecisos: 2 },
+            { month: 'Mar/26', lula: 41, flavio: 41, brancoNulo: 16, indecisos: 2 },
+            { month: 'Abr/26', lula: 40, flavio: 42, brancoNulo: 16, indecisos: 2 },
+        ];
+
+        const regionalHistoryGenial = {
+            'Sudeste': [
+                { month: 'Jan/26', lula: 44, flavio: 38, brancoNulo: 18 },
+                { month: 'Abr/26', lula: 38, flavio: 44, brancoNulo: 18 },
+            ],
+            'Nordeste': [
+                { month: 'Jan/26', lula: 65, flavio: 24, brancoNulo: 11 },
+                { month: 'Abr/26', lula: 61, flavio: 28, brancoNulo: 11 },
+            ],
+            'Sul': [
+                { month: 'Jan/26', lula: 36, flavio: 46, brancoNulo: 18 },
+                { month: 'Abr/26', lula: 31, flavio: 52, brancoNulo: 17 },
+            ],
+            'Norte': [
+                { month: 'Jan/26', lula: 42, flavio: 39, brancoNulo: 19 },
+                { month: 'Abr/26', lula: 39, flavio: 45, brancoNulo: 16 },
+            ],
+            'Centro-Oeste': [
+                { month: 'Jan/26', lula: 38, flavio: 42, brancoNulo: 20 },
+                { month: 'Abr/26', lula: 34, flavio: 50, brancoNulo: 16 },
+            ]
+        };
+
+        // --- DADOS PARANÁ PESQUISAS (2026) ---
+        const nationalDataParana = [
+            { month: 'Jan/26', lula: 44.8, flavio: 42.2, brancoNulo: 8.3, indecisos: 4.7 },
+            { month: 'Fev/26', lula: 43.8, flavio: 44.4, brancoNulo: 6.9, indecisos: 4.9 },
+            { month: 'Mar/26', lula: 44.1, flavio: 45.2, brancoNulo: 6.2, indecisos: 4.5 },
+        ];
+
+        const regionalHistoryParana = {
+            'Sudeste': [
+                { month: 'Jan/26', lula: 36.4, flavio: 32.3, brancoNulo: 10.6 },
+                { month: 'Mar/26', lula: 43.8, flavio: 45.0, brancoNulo: 6.8 },
+            ],
+            'Nordeste': [
+                { month: 'Jan/26', lula: 52.7, flavio: 20.6, brancoNulo: 8.7 },
+                { month: 'Mar/26', lula: 54.5, flavio: 34.0, brancoNulo: 6.1 },
+            ],
+            'Sul': [
+                { month: 'Jan/26', lula: 32.6, flavio: 31.6, brancoNulo: 15.9 },
+                { month: 'Mar/26', lula: 32.2, flavio: 60.5, brancoNulo: 4.0 },
+            ],
+            'Norte/CO': [
+                { month: 'Jan/26', lula: 38.7, flavio: 22.9, brancoNulo: 15.0 },
+                { month: 'Mar/26', lula: 37.5, flavio: 51.2, brancoNulo: 7.0 },
+            ]
+        };
+
+        // --- DADOS DATAFOLHA (2026) ---
+        const nationalDataDatafolha = [
+            { month: 'Mar/26', lula: 46, flavio: 43, brancoNulo: 10, indecisos: 1 },
+            { month: 'Abr/26', lula: 45, flavio: 46, brancoNulo: 8, indecisos: 1 },
+        ];
+
+        const regionalHistoryDatafolha = {
+            'Sudeste': [
+                { month: 'Mar/26', lula: 46, flavio: 45, brancoNulo: 8 },
+                { month: 'Abr/26', lula: 42, flavio: 49, brancoNulo: 8 },
+            ],
+            'Nordeste': [
+                { month: 'Mar/26', lula: 62, flavio: 30, brancoNulo: 7 },
+                { month: 'Abr/26', lula: 60, flavio: 32, brancoNulo: 7 },
+            ],
+            'Sul': [
+                { month: 'Mar/26', lula: 38, flavio: 53, brancoNulo: 8 },
+                { month: 'Abr/26', lula: 35, flavio: 56, brancoNulo: 8 },
+            ],
+            'Norte/CO': [
+                { month: 'Mar/26', lula: 40, flavio: 43, brancoNulo: 14 },
+                { month: 'Abr/26', lula: 39, flavio: 45, brancoNulo: 13 },
+            ]
+        };
+
+        const CustomTooltip = ({ active, payload, label }) => {
+            if (active && payload && payload.length) {
+                return (
+                    <div className="bg-white p-4 border rounded-xl shadow-xl text-sm border-gray-100">
+                        <p className="font-bold mb-2 text-gray-800 border-b pb-1">{label}</p>
+                        {payload.map((entry, index) => (
+                            <div key={index} className="flex justify-between gap-6 py-1">
+                                <span className="font-medium" style={{ color: entry.color }}>{entry.name}:</span>
+                                <span className="font-bold">{entry.value}%</span>
+                            </div>
+                        ))}
+                    </div>
+                );
+            }
+            return null;
+        };
+
+        const App = () => {
+            const [institute, setInstitute] = React.useState('datafolha'); 
+            const [view, setView] = React.useState('nacional'); 
+            const [selectedRegion, setSelectedRegion] = React.useState('Sudeste');
+
+            React.useEffect(() => {
+                if (window.lucide) window.lucide.createIcons();
+            }, [institute, view, selectedRegion]);
+
+            const { activeData, activeRegionalHistory } = React.useMemo(() => {
+                if (institute === 'genial') return { activeData: nationalDataGenial, activeRegionalHistory: regionalHistoryGenial };
+                if (institute === 'parana') return { activeData: nationalDataParana, activeRegionalHistory: regionalHistoryParana };
+                return { activeData: nationalDataDatafolha, activeRegionalHistory: regionalHistoryDatafolha };
+            }, [institute]);
+
+            // Garante que a região selecionada existe no instituto atual
+            React.useEffect(() => {
+                const regions = Object.keys(activeRegionalHistory);
+                if (!regions.includes(selectedRegion)) {
+                    setSelectedRegion(regions[0]);
+                }
+            }, [institute, activeRegionalHistory]);
+
+            const projection = React.useMemo(() => {
+                const q = nationalDataGenial[nationalDataGenial.length - 1];
+                const p = nationalDataParana[nationalDataParana.length - 1];
+                const d = nationalDataDatafolha[nationalDataDatafolha.length - 1];
+                const lula = ((q.lula + p.lula + d.lula) / 3).toFixed(1);
+                const flavio = ((q.flavio + p.flavio + d.flavio) / 3).toFixed(1);
+                return { 
+                    lula: parseFloat(lula), 
+                    flavio: parseFloat(flavio), 
+                    winner: parseFloat(flavio) > parseFloat(lula) ? "Flávio Bolsonaro" : "Lula"
+                };
+            }, []);
+
+            return (
+                <div className="max-w-6xl mx-auto py-8 px-4">
+                    {/* Navegação Superior */}
+                    <div className="flex gap-2 overflow-x-auto pb-6 scrollbar-hide">
+                        {['datafolha', 'parana', 'genial'].map(inst => (
+                            <button 
+                                key={inst}
+                                onClick={() => { setInstitute(inst); setView('nacional'); }}
+                                className={`px-5 py-3 rounded-2xl text-xs font-bold border-2 transition-all shrink-0 ${institute === inst && view !== 'projeção' ? 'bg-slate-900 border-slate-900 text-white shadow-lg' : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'}`}
+                            >
+                                {inst.toUpperCase()}
+                            </button>
+                        ))}
+                        <button 
+                            onClick={() => setView('projeção')}
+                            className={`px-5 py-3 rounded-2xl text-xs font-bold border-2 transition-all shrink-0 ${view === 'projeção' ? 'bg-amber-500 border-amber-500 text-white shadow-lg' : 'bg-white border-slate-200 text-amber-600 hover:border-amber-300'}`}
+                        >
+                            <i data-lucide="trophy" className="inline-block w-3 h-3 mr-1"></i> PROJECÇÃO FINAL
+                        </button>
+                    </div>
+
+                    {/* Cabeçalho */}
+                    <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                        <div>
+                            <h1 className="text-2xl font-black text-slate-800 tracking-tight">
+                                {view === 'projeção' ? 'Cenário Consolidado 2026' : `Duelo 2º Turno: Lula vs Flávio`}
+                            </h1>
+                            <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mt-1">
+                                {view === 'projeção' ? 'Média de 3 Institutos' : `Fonte: ${institute.toUpperCase()}`}
+                            </p>
+                        </div>
+                        {view !== 'projeção' && (
+                            <div className="flex bg-slate-100 p-1 rounded-xl">
+                                <button onClick={() => setView('nacional')} className={`px-4 py-2 rounded-lg text-xs font-bold ${view === 'nacional' ? 'bg-white shadow-sm' : 'text-slate-500'}`}>Nacional</button>
+                                <button onClick={() => setView('regional')} className={`px-4 py-2 rounded-lg text-xs font-bold ${view === 'regional' ? 'bg-white shadow-sm' : 'text-slate-500'}`}>Regional</button>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Conteúdo Nacional */}
+                    {view === 'nacional' && (
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                            <div className="lg:col-span-8 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm min-h-[450px]">
+                                <h2 className="text-sm font-bold text-slate-500 mb-6 uppercase tracking-wider flex items-center gap-2">
+                                    <i data-lucide="trending-up" className="w-4 h-4"></i> Tendência de Voto 2026
+                                </h2>
+                                <div className="h-[350px] w-full">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <LineChart data={activeData}>
+                                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                                            <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11}} dy={10} />
+                                            <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11}} domain={[0, 60]} unit="%" />
+                                            <Tooltip content={<CustomTooltip />} />
+                                            <Legend verticalAlign="top" align="right" iconType="circle" />
+                                            <Line name="Lula (PT)" type="monotone" dataKey="lula" stroke="#e11d48" strokeWidth={4} dot={{r: 4}} />
+                                            <Line name="Flávio (PL)" type="monotone" dataKey="flavio" stroke="#2563eb" strokeWidth={4} dot={{r: 4}} />
+                                            <Line name="Branco/Nulo" type="monotone" dataKey="brancoNulo" stroke="#94a3b8" strokeWidth={2} strokeDasharray="5 5" />
+                                        </LineChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            </div>
+                            <div className="lg:col-span-4 space-y-6">
+                                <div className="bg-slate-900 text-white p-8 rounded-3xl shadow-xl">
+                                    <div className="mb-8 border-b border-slate-800 pb-4">
+                                        <p className="text-[10px] font-bold text-slate-500 uppercase">Flávio Bolsonaro</p>
+                                        <div className="text-5xl font-black text-blue-400">{activeData[activeData.length-1].flavio}%</div>
+                                    </div>
+                                    <div className="mb-4">
+                                        <p className="text-[10px] font-bold text-slate-500 uppercase">Lula</p>
+                                        <div className="text-5xl font-black text-red-500">{activeData[activeData.length-1].lula}%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Conteúdo Regional Atualizado */}
+                    {view === 'regional' && (
+                        <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
+                            <div className="text-center mb-8">
+                                <i data-lucide="map" className="w-12 h-12 text-indigo-500 mx-auto mb-4"></i>
+                                <h3 className="text-xl font-bold text-slate-800">Distribuição Regional Completa</h3>
+                                <p className="text-slate-500 text-sm mt-2">Dados evolutivos para todas as regiões brasileiras.</p>
+                            </div>
+                            
+                            <div className="flex flex-wrap justify-center gap-3 mb-10">
+                                {Object.keys(activeRegionalHistory).map(r => (
+                                    <button 
+                                        key={r} 
+                                        onClick={() => setSelectedRegion(r)}
+                                        className={`px-6 py-2 rounded-xl border text-sm font-bold transition-all ${selectedRegion === r ? 'bg-indigo-600 border-indigo-600 text-white shadow-md' : 'bg-slate-50 text-slate-500 border-slate-200 hover:border-indigo-300'}`}
+                                    >
+                                        {r}
+                                    </button>
+                                ))}
+                            </div>
+                            
+                            <div className="h-[350px]">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <AreaChart data={activeRegionalHistory[selectedRegion] || []}>
+                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                                        <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11}} dy={10} />
+                                        <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11}} domain={[0, 80]} unit="%" />
+                                        <Tooltip content={<CustomTooltip />} />
+                                        <Legend verticalAlign="top" align="right" />
+                                        <Area name="Lula (PT)" type="monotone" dataKey="lula" stroke="#e11d48" fill="#fee2e2" strokeWidth={3} />
+                                        <Area name="Flávio (PL)" type="monotone" dataKey="flavio" stroke="#2563eb" fill="#dbeafe" strokeWidth={3} />
+                                        <Area name="Branco/Nulo" type="monotone" dataKey="brancoNulo" stroke="#94a3b8" fill="#f8fafc" strokeWidth={2} strokeDasharray="5 5" />
+                                    </AreaChart>
+                                </ResponsiveContainer>
+                            </div>
+                            
+                            <div className="mt-8 p-4 bg-slate-50 rounded-2xl text-xs text-slate-600 flex items-start gap-3 border border-slate-100">
+                                <i data-lucide="info" className="w-5 h-5 text-indigo-400 shrink-0"></i>
+                                <p>
+                                    <strong>Nota Geográfica:</strong> No {selectedRegion}, observa-se uma dinâmica {selectedRegion === 'Nordeste' ? 'de resiliência do governo' : 'de avanço consolidado da oposição'}. 
+                                    {selectedRegion.includes('Norte') && ' A região Norte/Centro-Oeste tem sido decisiva para a inversão da média nacional.'}
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                    {view === 'projeção' && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div className="bg-white p-10 rounded-3xl border-4 border-amber-400 shadow-2xl relative overflow-hidden">
+                                <i data-lucide="award" className="absolute -right-8 -bottom-8 w-48 h-48 text-amber-50 opacity-50"></i>
+                                <h3 className="text-xs font-black text-amber-600 uppercase tracking-widest mb-4">Vencedor Projetado</h3>
+                                <div className="text-5xl font-black text-slate-900 leading-tight">{projection.winner}</div>
+                                <div className="mt-8 flex items-center gap-6">
+                                    <div>
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase">Média PL</p>
+                                        <p className="text-3xl font-black text-blue-600">{projection.flavio}%</p>
+                                    </div>
+                                    <div className="h-10 w-px bg-slate-100"></div>
+                                    <div>
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase">Média PT</p>
+                                        <p className="text-3xl font-black text-red-600">{projection.lula}%</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="bg-slate-900 p-10 rounded-3xl text-white flex flex-col justify-center">
+                                <h4 className="text-lg font-bold mb-4">Análise Geopolítica Final</h4>
+                                <p className="text-slate-400 text-sm leading-relaxed">
+                                    O avanço de Flávio Bolsonaro no <strong>Sudeste</strong>, aliado à consolidação de margens superiores a 50% no <strong>Sul</strong> e no <strong>Centro-Oeste/Norte</strong>, 
+                                    foi o que permitiu superar a vantagem de Lula no Nordeste. A eleição de 2026 desenha-se como um confronto de blocos regionais.
+                                </p>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
